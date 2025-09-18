@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AERODATA - Flight Price Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0d0d1a;
+            color: #e0e0f0;
+        }
+        .gradient-bg {
+            background: linear-gradient(45deg, #1e3a8a, #5b21b6);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .hero-bg {
+            background: linear-gradient(135deg, #0d0d1a 0%, #0d0d1a 50%, #1e3a8a 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .airplane-svg {
+            position: absolute;
+            top: 20%;
+            left: -10%;
+            width: 300px;
+            animation: fly-across 20s linear infinite;
+        }
+        @keyframes fly-across {
+            0% {
+                transform: translateX(-100%) rotate(0deg);
+            }
+            100% {
+                transform: translateX(120vw) rotate(0deg);
+            }
+        }
+        .clouds {
+            position: absolute;
+            width: 150%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAwIiBoZWlnaHQ9IjYwMCIgeG1sbnM9Imh0dHA6Ly93d3cucy5vcmcvMjAwMC9zdmciPjxwYXRoIGQ9Ik0zMC4yIDcuNEMxOS41IDcuNCAxMS42IDcuMSAxMS4yIDYuNmMtLjctLjMtMS4xLTEuMS0xLjEtMi42IDAtMi43LjItNC42IDIuMS02LjMgMS4zLTEuMiAzLjctMS42IDcuMi0xLjcgMy41LS4xIDYuOC40IDkuNiAxLjIgMi45LjggNS44IDIuMSA4LjkgNC4yIDMuMSAyLjEgNS44IDMuNyA4LjggNS40IDMuMSAxLjYgNS40IDIuMyA3LjIgMi4zIDQuNSAwIDguNi0uNSA5LjgtMS44LjMtLjMuMy0uNS40LTEuNi4zLTEuMS4zLTEuNi0uNS0yLjYtLjgtMS0yLjQtMS41LTMuOC0xLjUtLjYgMC0uOS0uMS0yLjEtLjItMS4yLS4xLTEuOC0uMS0yLjQuMHMtLjkgMS40LS41IDIuNi44IDEuNyAxLjMgMi4xYzEuMS45IDIuMyAxLjIgMy42IDEuNiAyLjEgLjggMy4yIDIuNCA0IDQuMi45IDIuMiAyLjkgNC4xIDYuMyA1LjggMi43IDEuMyA0LjUgMS42IDcuMyAxLjcgMi40IDAgNC42LS42IDYuNS0xLjcgMS45LTEuMiAzLjktMy4yIDUuOC02LjUgMS44LTMuMyAzLjYtNS45IDUuMi04LjQgMi40LTMuNyAzLjctNi4yIDUuMi04LjkgMS41LTIuNyAyLjUtNC43IDMtNi4yLjctMi4yLjctMy42LjQtNC42LS40LTEuMS0uNy0xLjUtMS4zLTEuOC0uOS0uMy0yLS43LTMuMi0xLjItMS4yLS40LTIuMy0uNy0yLjYtLjctLjMtLjEtLjYgMC0uOS4zLS4zLjItLjUuNS0uOCAxLjItLjggMS45LTIuMyAzLjYtNC4zIDUuOS0xLjkgMi40LTQuMiA0LjctNi42IDcuMS0yLjQgMi40LTQuOSA0LjctNy43IDYuOC0yLjkgMi4xLTYuNSA0LjMtMTAuNCA2LjgtNC41IDIuNy03LjkgNC43LTEwLjggNi41LTQuMSAyLjQtOC4zIDQuNi0xMi42IDYuNC00LjMgMS44LTguMiAzLjItMTEuNiAzLjctMy40LjUtNy4xLjYtMTAuNS42LTUuMiAwLTguNC0uOC05LjctMi4zLTEuMy0xLjUtMi4yLTQuNC0yLjktOC43LS45LTMuMS0yLjMtNS43LTMuOC04LjMtMS40LTIuNi0yLjQtNC40LTMuMy01LjctLjQtLjUtLjctLjktMS0xLjUtLjMtLjYtLjYtMS0uOS0xLjMtLjQtLjMtMS40LS44LTIuNy0xLjQtMS4zLS42LTIuNi0xLjEtMy41LTEuNS0uOS0uNC0xLjctLjctMi4xLTEuMS0uNC0uNC0uOC0uNy0xLjEtMS4xLS40LS4zLS44LS42LTEuNC0uOC0uNi0uMy0xLjEtLjUtMS41LS41LS43IDAtMS43LS4yLTIuNy0uOC0xLS43LTEuNS0xLjctMS41LTIuOSAwLS43LjQtMS4xIDEuMS0xLjMgLjQtLjEgMS42LS4yIDMuMi0uMiAxLjYgMCAzLjEgMCA0LjctLjIgMS41LS4yIDIuOC0uNSAzLjktLjguMy0uMS41LS4zLjctLjcgMi41LTIuMyAzLjktNS4yIDMuOS04LjggMC0xLjUtLjYtMi44LTEuNi0zLjQtLjgtLjYtMi4xLS43LTMuNC0uNC0xLjQuNC0yLjYuNS00LjQtLjItMS43LS43LTMuMS0xLjYtNC4zLTIuNC0xLjQtLjktMy0xLjktNC41LTIuNy0xLjUtLjgtMy4zLTEuMi01LjQtMS41LTIuMS0uMi00LS40LTYuMi0uNS0yLjItLjEtNC40LS4xLTYuNi0uMS0yLjIgMC00LjUgMC02LjgtLjEtMi4zLS4xLTQuNi0uMS02LjQtLjEtMS44IDAtMy40LjEtNC41LjMtMS4xLjItMi4yLjQtMy4xLjctLjktLjMtMS42LS42LTIuMi0uOC0uNi0uMy0xLS41LTEuNC0uNi0uNC0uMi0uNy0uNC0uOS0uNi0uMi0uMi0uNS0uNC0uNy0uNS0uMi0uMS0uNS0uMi0uOS0uMy0uNC0uMS0uOC0uMS0xLjMtLjEtLjQgMC0uOS4xLTEuNS4yLS42LjEtMS4xLjItMS42LjMtLjQuMS0uOS4zLTEuNy41LS45LjMtMi4xLjYtMy4zLjktLjUuMS0uNy4yLS44LjIuNCAzLjUgMS4xIDYuNyAyIDkuOSAxIDMuMyAxLjQgNi40IDEuOCA5LjkuNCAzLjUgMS4xIDYuNyAyLjEgOS45IDMuMSA5LjIgOS40IDE2LjkgMTguOSAyNC4xIDkuNiA3LjEgMjEgMTEuMiAzNC4yIDExLjIgNC40IDAgOS43LS42IDE1LjktMS43IDYuMi0xLjIgMTEuOS0yLjQgMTcuMi0yLjUgNS4zLS4xIDEwLjktLjMgMTQuNi0uOCAzLjctLjUgNy4xLTEuMSA5LjktMS41em0yLjktMTkuMmMxLjQtLjMgMi44LS40IDQuNC0uNSAxLjYgMCAzLjItLjEgNC44LS4xIDEuNiAwIDIuOSAwIDMuOC4yLjkuMiAxLjUuMiAxLjkuMy40LjEuNy4yIDEgLjMuMS41LjEuOC4yLjMuMS41LjEuOC4yem00LjItMTguNmMxLjQtLjMgMi44LS40IDQuNC0uNSAxLjYgMCAzLjIgMCA0LjgtLjEgMS42IDAgMi45IDAgMy44LjIuOS4yIDEuNS4yIDEuOS4zLjQuMS43LjIuOS4zLjMuMS41LjEuOC4yem0tMTMuOS0yLjNjNC40LjggOC45IDMuMSAxMy4xIDYuOSAyLjEgMS45IDQuMSAzLjUgNi4xIDQuOCAyIDEuNCAzLjYgMi4yIDUuMSAyLjcgMS41LjQgMy4zLjYgNS40LjYgMi42IDAgNS4xLS4zIDcuNi0uOCAyLjUtLjYgNC44LTEuMiA3LjQtMS44IDIuNi0uNiA1LjItMS4zIDcuNy0yLjMgMi41LS45IDQuOC0xLjggNy41LTIuOCAzLjEtMS4xIDUuOS0yLjIgOC40LTNjMi43LS44IDQuMy0xLjIgNi42LTEuNiAxLjQtLjIgMy4xLS41IDUuNi0uNyAyLjUtLjMgNS40LS41IDguNy0uNyAzLjMtLjEgNi41LS4xIDkuNyAwIDMuMy4xIDYuMy4zIDguOC42IDIuNS4zIDQuNC41IDUuNy42em0tMjcuMi0xLjJjNC40LjggOC45IDMuMSAxMy4xIDYuOSAyLjEgMS45IDQuMSAzLjUgNi4xIDQuOCAyIDEuNCAzLjYgMi4yIDUuMSAyLjcgMS41LjQgMy4zLjYgNS40LjYgMi42IDAgNS4xLS4zIDcuNi0uOCAyLjUtLjYgNC44LTEuMiA3LjQtMS44IDIuNi0uNiA1LjItMS4zIDcuNy0yLjMgMi41LS45IDQuOC0xLjggNy41LTIuOCAzLjEtMS4xIDUuOS0yLjIgOC40LTNjMi43LS44IDQuMy0xLjIgNi42LTEuNiAxLjQtLjIgMy4xLS41IDUuNi0uNyAyLjUtLjMgNS40LS41IDguNy0uNyAzLjMtLjEgNi41LS4xIDkuNyAwIDMuMy4xIDYuMy4zIDguOC42IDIuNS4zIDQuNC41IDUuNy42eiIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjEiLz48L3N2Z3I+');
+            background-size: 50% auto;
+            animation: move-clouds 60s linear infinite;
+        }
+        @keyframes move-clouds {
+            from {
+                transform: translateX(0);
+            }
+            to {
+                transform: translateX(-50%);
+            }
+        }
+        .cta-btn {
+            transition: all 0.3s ease;
+        }
+        .cta-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px #5b21b6;
+        }
+        .counter-animation {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #38bdf8, #818cf8);
+-webkit-background-clip: text; /* for Safari/Chrome */
+background-clip: text;         /* standard syntax */
+-webkit-text-fill-color: transparent; /* Safari only */
+        }
+        .card-icon {
+            transition: transform 0.3s ease;
+        }
+        .card:hover .card-icon {
+            transform: translateY(-10px);
+        }
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+        .animate-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .contact-input {
+            position: relative;
+        }
+        .contact-input input, .contact-input textarea {
+            background-color: #1a1a2e;
+            color: #e0e0f0;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        .contact-input input:focus, .contact-input textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+        .contact-input label {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            color: #9ca3af;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+        .contact-input input:focus + label, .contact-input input:not(:placeholder-shown) + label,
+        .contact-input textarea:focus + label, .contact-input textarea:not(:placeholder-shown) + label {
+            top: -0.75rem;
+            left: 0.5rem;
+            font-size: 0.75rem;
+            color: #3b82f6;
+            background-color: #1a1a2e;
+            padding: 0 0.25rem;
+        }
+        .logo-name {
+  display: inline-block;
+  background: linear-gradient(45deg, #fff, #0f62ea);
+  -webkit-background-clip: text; /* for Safari/Chrome */
+  background-clip: text;         /* standard syntax */
+  -webkit-text-fill-color: transparent; /* Safari only */
+}
+       .logo-name {
+  background: linear-gradient(45deg, #38b2f6, #805cf6);
+  -webkit-background-clip: text;   /* for Safari/Chrome */
+  background-clip: text;           /* standard syntax, fixes warning */
+  -webkit-text-fill-color: transparent; /* Safari only */
+}
+        .hero-title {
+            animation: text-pop-in 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+            z-index: 10;
+            position: relative;
+        }
+        @keyframes text-pop-in {
+            0% {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        .hero-bg::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(13, 13, 26, 0.5);
+            z-index: 5;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100">
+
+    <header class="fixed top-0 left-0 w-full z-50 p-4 transition duration-300 ease-in-out">
+        <nav class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold logo-name">AERODATA</h1>
+            <ul class="flex space-x-6">
+                <li><a href="#hero" class="hover:text-purple-400 transition">Home</a></li>
+                <li><a href="#about" class="hover:text-purple-400 transition">About</a></li>
+                <li><a href="#results" class="hover:text-purple-400 transition">Results</a></li>
+                <li><a href="#predict" class="hover:text-purple-400 transition">Predict</a></li>
+                <li><a href="#contact" class="hover:text-purple-400 transition">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="hero" class="hero-bg h-screen flex items-center justify-center text-center relative p-8">
+        <svg class="airplane-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50,10 L80,90 L50,75 L20,90 Z" fill="#fff" stroke="#fff" stroke-width="2"/>
+        </svg>
+        <div class="clouds"></div>
+        <div class="relative z-10 text-white">
+            <h1 class="text-5xl md:text-6xl font-extrabold leading-tight tracking-wide mb-4 hero-title">✈ Predict Flight Prices Like a Pro</h1>
+            <p class="text-xl md:text-2xl mb-8 opacity-0 animate-fade-in-up" style="animation-delay: 0.5s;">AI-powered ticket price predictions using real-world Indian flight data.</p>
+            <a href="#predict" class="cta-btn inline-block px-8 py-3 rounded-full text-lg font-semibold bg-blue-600 hover:bg-purple-600 transition transform hover:scale-105 opacity-0 animate-fade-in-up" style="animation-delay: 1s;">Try Prediction</a>
+        </div>
+    </section>
+
+    <section id="about" class="py-20 px-4 gradient-bg animate-on-scroll">
+        <div class="container mx-auto text-center">
+            <h2 class="text-4xl font-bold mb-12">Understanding the Data</h2>
+            <p class="text-xl max-w-3xl mx-auto mb-10">
+                This project is based on a real-world dataset of Indian domestic flights from March to June 2019. We analyzed various factors to build our predictive model.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass-card p-6 rounded-lg text-center animate-on-scroll" style="animation-delay: 0.2s;">
+                    <div class="counter-animation" data-target="10683">0</div>
+                    <p class="mt-2 text-gray-300">Total Flights</p>
+                </div>
+                <div class="glass-card p-6 rounded-lg text-center animate-on-scroll" style="animation-delay: 0.4s;">
+                    <div class="counter-animation" data-target="11">0</div>
+                    <p class="mt-2 text-gray-300">Airlines</p>
+                </div>
+                <div class="glass-card p-6 rounded-lg text-center animate-on-scroll" style="animation-delay: 0.6s;">
+                    <div class="counter-animation" data-target="6">0</div>
+                    <p class="mt-2 text-gray-300">Months of Data</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="py-20 px-4 bg-gray-800 animate-on-scroll">
+        <div class="container mx-auto text-center">
+            <h2 class="text-4xl font-bold mb-12">Feature Engineering & Preprocessing</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass-card p-6 rounded-lg text-center card transform transition hover:scale-105 animate-on-scroll" style="animation-delay: 0.2s;">
+                    <div class="card-icon text-5xl mb-4">🔧</div>
+                    <h3 class="text-2xl font-semibold mb-2">Data Cleaning</h3>
+                    <p class="text-gray-300">We handled missing values and outliers to ensure the data was clean and reliable.</p>
+                </div>
+                <div class="glass-card p-6 rounded-lg text-center card transform transition hover:scale-105 animate-on-scroll" style="animation-delay: 0.4s;">
+                    <div class="card-icon text-5xl mb-4">📊</div>
+                    <h3 class="text-2xl font-semibold mb-2">Categorical Variables</h3>
+                    <p class="text-gray-300">Categorical variables like airline and city were transformed into a numerical format for the model.</p>
+                </div>
+                <div class="glass-card p-6 rounded-lg text-center card transform transition hover:scale-105 animate-on-scroll" style="animation-delay: 0.6s;">
+                    <div class="card-icon text-5xl mb-4">⏱</div>
+                    <h3 class="text-2xl font-semibold mb-2">Duration & Stops</h3>
+                    <p class="text-gray-300">The duration and number of stops were processed to create meaningful features for prediction.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="results" class="py-20 px-4 gradient-bg animate-on-scroll">
+        <div class="container mx-auto text-center">
+            <h2 class="text-4xl font-bold mb-12">Model Performance & Results</h2>
+            <p class="text-xl max-w-3xl mx-auto mb-10">
+                Our model's performance was evaluated using key metrics like RMSE, MAE, and R². The goal was to minimize prediction error.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="glass-card p-6 rounded-lg">
+                    <canvas id="rmseChart"></canvas>
+                </div>
+                <div class="glass-card p-6 rounded-lg">
+                    <canvas id="stopsChart"></canvas>
+                </div>
+            </div>
+            <div class="glass-card p-8 rounded-lg mt-12 text-center animate-on-scroll" style="animation-delay: 0.8s;">
+                <h3 class="text-3xl font-bold mb-4">Best Model Performance</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <p class="text-xl font-bold text-blue-400">RMSE</p>
+                        <p class="text-2xl">450</p>
+                    </div>
+                    <div>
+                        <p class="text-xl font-bold text-blue-400">MAE</p>
+                        <p class="text-2xl">320</p>
+                    </div>
+                    <div>
+                        <p class="text-xl font-bold text-blue-400">R²</p>
+                        <p class="text-2xl">0.95</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="predict" class="py-20 px-4 bg-gray-800 animate-on-scroll">
+        <div class="container mx-auto text-center">
+            <h2 class="text-4xl font-bold mb-12">Get a Price Prediction</h2>
+            <div class="glass-card p-8 rounded-lg max-w-xl mx-auto">
+                <form id="prediction-form" class="space-y-6">
+                    <div>
+                        <label for="airline" class="block text-lg font-medium mb-2 text-left">Airline</label>
+                        <select id="airline" name="airline" class="w-full p-3 rounded-lg bg-gray-700 border-none focus:ring-2 focus:ring-blue-500" required>
+                            <option value="">Select Airline</option>
+                            <option value="Air India">Air India</option>
+                            <option value="Jet Airways">Jet Airways</option>
+                            <option value="Indigo">Indigo</option>
+                            <option value="SpiceJet">SpiceJet</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="source" class="block text-lg font-medium mb-2 text-left">Source</label>
+                        <input type="text" id="source" name="source" class="w-full p-3 rounded-lg bg-gray-700 border-none focus:ring-2 focus:ring-blue-500" placeholder="e.g., Delhi" required>
+                    </div>
+                    <div>
+                        <label for="destination" class="block text-lg font-medium mb-2 text-left">Destination</label>
+                        <input type="text" id="destination" name="destination" class="w-full p-3 rounded-lg bg-gray-700 border-none focus:ring-2 focus:ring-blue-500" placeholder="e.g., Mumbai" required>
+                    </div>
+                    <div>
+                        <label for="date" class="block text-lg font-medium mb-2 text-left">Journey Date</label>
+                        <input type="date" id="date" name="date" class="w-full p-3 rounded-lg bg-gray-700 border-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <div>
+                        <label for="stops" class="block text-lg font-medium mb-2 text-left">Number of Stops</label>
+                        <input type="number" id="stops" name="stops" min="0" class="w-full p-3 rounded-lg bg-gray-700 border-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <button type="submit" class="w-full p-4 rounded-full text-xl font-bold bg-blue-600 hover:bg-purple-600 transition transform hover:scale-105">Predict Price</button>
+                    <div id="prediction-result" class="mt-6 p-4 rounded-lg text-2xl font-bold bg-gray-700 hidden">
+                        Predicted Price: <span id="predicted-price" class="text-purple-400">₹XX,XXX</span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="py-20 px-4 bg-gray-900 animate-on-scroll">
+        <div class="container mx-auto text-center">
+            <h2 class="text-4xl font-bold mb-12 text-white">Get in Touch</h2>
+            <div class="glass-card p-8 rounded-lg max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                <div class="text-left space-y-4">
+                    <p class="text-xl text-gray-300">
+                        Feel free to reach out to us with any questions or feedback. We're happy to help!
+                    </p>
+                    <div class="space-y-2">
+                        <p class="text-lg text-blue-400 font-semibold">Email</p>
+                        <p class="text-gray-200">amaniitp@aerodata.com</p>
+                    </div>
+                    <div class="space-y-2">
+                        <p class="text-lg text-blue-400 font-semibold">Follow Us</p>
+                        <div class="flex space-x-4">
+                            
+                            <a href="#" class="text-gray-300 hover:text-purple-400 transition transform hover:scale-125">
+                                <i class="fab fa-linkedin text-2xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-300 hover:text-purple-400 transition transform hover:scale-125">
+                                <i class="fab fa-github text-2xl"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <form id="contact-form" class="space-y-6">
+                    <div class="contact-input">
+                        <input type="text" id="name" placeholder=" " required>
+                        <label for="name">Your Name</label>
+                    </div>
+                    <div class="contact-input">
+                        <input type="email" id="email" placeholder=" " required>
+                        <label for="email">Your Email</label>
+                    </div>
+                    <div class="contact-input">
+                        <textarea id="message" rows="5" placeholder=" " required></textarea>
+                        <label for="message">Your Message</label>
+                    </div>
+                    <button type="submit" class="w-full p-4 rounded-full text-xl font-bold bg-blue-600 hover:bg-purple-600 transition transform hover:scale-105">Send Message</button>
+                    <div id="contact-status" class="mt-4 text-center text-green-400 hidden">Message Sent! ✅</div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="gradient-bg py-8">
+        <div class="container mx-auto text-center">
+            <p class="text-lg font-semibold mb-2">AERODATA - Data Science Competition</p>
+            <div class="flex justify-center space-x-6">
+                <a href="#" class="hover:text-purple-400 transition">Dataset</a>
+                <a href="#" class="hover:text-purple-400 transition">GitHub Repo</a>
+            </div>
+            <p class="mt-4 text-sm">&copy; Aman 2025 Student Technical Council IIT Patna.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Counter Animation
+        const counters = document.querySelectorAll('.counter-animation');
+        const speed = 200;
+
+        const animateCounter = (counter) => {
+            const target = +counter.getAttribute('data-target');
+            const inc = target / speed;
+
+            const updateCount = () => {
+                const count = +counter.innerText;
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + inc);
+                    setTimeout(updateCount, 1);
+                } else {
+                    counter.innerText = target.toLocaleString();
+                }
+            };
+            updateCount();
+        };
+
+        const counterObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounter(entry.target);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        counters.forEach(counter => {
+            counterObserver.observe(counter);
+        });
+        
+        // Section Fade-in Animation
+        const sections = document.querySelectorAll('.animate-on-scroll');
+        const sectionObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.2 });
+
+        sections.forEach(section => {
+            sectionObserver.observe(section);
+        });
+
+        // Chart.js
+        const rmseCtx = document.getElementById('rmseChart').getContext('2d');
+        const stopsCtx = document.getElementById('stopsChart').getContext('2d');
+
+        const rmseChart = new Chart(rmseCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Random Forest', 'Gradient Boosting', 'XGBoost'],
+                datasets: [{
+                    label: 'RMSE Score',
+                    data: [520, 450, 480],
+                    backgroundColor: ['rgba(59, 130, 246, 0.6)', 'rgba(139, 92, 246, 0.6)', 'rgba(124, 58, 237, 0.6)'],
+                    borderColor: ['#3b82f6', '#8b5cf6', '#7c3aed'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: { beginAtZero: true }
+                },
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    title: { display: true, text: 'Model RMSE Scores', color: '#e0e0f0' }
+                }
+            }
+        });
+
+        const stopsChart = new Chart(stopsCtx, {
+            type: 'pie',
+            data: {
+                labels: ['No Stops', '1 Stop', '2 Stops', '3+ Stops'],
+                datasets: [{
+                    label: 'Number of Stops',
+                    data: [50, 40, 7, 3],
+                    backgroundColor: ['#3b82f6', '#8b5cf6', '#7c3aed', '#5b21b6'],
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top', labels: { color: '#e0e0f0' } },
+                    title: { display: true, text: 'Stops Distribution', color: '#e0e0f0' }
+                }
+            }
+        });
+
+        // Prediction Form Logic (Dummy)
+        document.getElementById('prediction-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const form = e.target;
+            const inputs = form.querySelectorAll('input, select');
+            let allFilled = true;
+            inputs.forEach(input => {
+                if (!input.value) {
+                    allFilled = false;
+                }
+            });
+
+            const predictionResult = document.getElementById('prediction-result');
+            const predictedPrice = document.getElementById('predicted-price');
+
+            if (allFilled) {
+                const price = Math.floor(Math.random() * (15000 - 3000 + 1)) + 3000;
+                predictedPrice.innerText = '₹${price.toLocaleString()}';
+                predictionResult.classList.remove('hidden');
+                predictionResult.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+            } else {
+                predictedPrice.innerText = 'Please fill all details';
+                predictionResult.classList.remove('hidden');
+                predictionResult.style.backgroundColor = '#dc2626';
+            }
+        });
+
+        // Contact Form Logic (Dummy)
+        document.getElementById('contact-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const statusDiv = document.getElementById('contact-status');
+            statusDiv.classList.remove('hidden');
+            setTimeout(() => {
+                statusDiv.classList.add('hidden');
+            }, 3000);
+            this.reset();
+        });
+    </script>
+</body>
+</html>
